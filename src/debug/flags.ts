@@ -20,6 +20,8 @@ export interface DebugFlags {
   readonly lockPacks: boolean;
   /** `?dlc=store` (dev): a fake in-memory store, to try the buy and restore flows. */
   readonly fakeStore: boolean;
+  /** `?promo` (dev): the title screen's promo button with a sample message (`?promo=TEXT` sets it). */
+  readonly promo: string | null;
 }
 
 function num(v: string | null): number | null {
@@ -48,6 +50,7 @@ export function parseFlags(search: string, dev: boolean, webLocked = false): Deb
     mute: dev && q.has('mute'),
     lockPacks: webLocked || (dev && q.get('dlc') === '0'),
     fakeStore: dev && q.get('dlc') === 'store',
+    promo: dev && q.has('promo') ? q.get('promo') || 'TRY OUR NEW GAME' : null,
   });
 }
 

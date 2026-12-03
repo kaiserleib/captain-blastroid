@@ -1,5 +1,5 @@
 -- Captain Blastroid milestone counts (see src/meta/telemetry.ts).
--- Run once in the Supabase SQL editor. The game calls blastroid_count() through
+-- Run in the Supabase SQL editor (safe to run again after an edit). The game calls blastroid_count() through
 -- PostgREST with the project's publishable key; it can add one to a daily total and
 -- nothing else. No row describes a player or an install.
 
@@ -23,7 +23,7 @@ set search_path = ''
 as $$
 begin
   -- Anything unexpected is dropped quietly, so junk can't add rows.
-  if blastroid_count.event !~ '^(first_open|act1_clear|(offer_seen|pack_get|pack_play)_[a-z0-9]{1,16})$'
+  if blastroid_count.event !~ '^(first_open|act1_clear|(offer_seen|pack_get|pack_play|promo_seen|promo_tap)_[a-z0-9]{1,16})$'
      or blastroid_count.platform not in ('ios', 'android', 'web')
      or blastroid_count.version !~ '^[0-9]{1,3}(\.[0-9]{1,3}){0,2}$' then
     return;

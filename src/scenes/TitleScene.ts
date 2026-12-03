@@ -1,12 +1,24 @@
 import { playSong } from '../audio';
 import type { Renderer } from '../gfx/renderer';
 import '../game/player';
-import { likelyHasKeyboard, platform } from '../platform';
-import { drawSpriteScaled, GAME_VERSION, logoCanvases, MenuScene, sfx, type MenuItem } from '../ui';
+import { measure } from '../gfx/font';
+import { currentPromo, milestone, promoRevision } from '../meta';
+import { likelyHasKeyboard, openExternal, platform } from '../platform';
+import {
+  drawButton,
+  drawSpriteScaled,
+  GAME_VERSION,
+  logoCanvases,
+  MenuScene,
+  sfx,
+  type MenuItem,
+} from '../ui';
 import { flow } from './flow';
 
 const SHEEN_PERIOD = 4.5;
 const SHEEN_W = 10;
+const PROMO_H = 22;
+const PROMO_MARGIN = 14;
 
 export class TitleScene extends MenuScene {
   /** Phones and the store apps don't get the keyboard hint. */
@@ -16,6 +28,7 @@ export class TitleScene extends MenuScene {
   private promptY = 0;
   private sheen: HTMLCanvasElement | null = null;
   private leaving = false;
+  private promoSeen = -1;
 
   override enter(): void {
     // Before the first gesture this is remembered and starts on unlock.
@@ -26,12 +39,34 @@ export class TitleScene extends MenuScene {
     this.logoY = Math.round(h * 0.17);
     this.shipY = Math.round(h * 0.58);
     this.promptY = Math.round(h * 0.76);
-    // The whole screen is the start button.
-    this.menu.setItems([this.button('start', 0, 0, w, h)]);
+    // The whole screen is the start button; the promo sits on top of it (a tap goes to
+    // the nearer centre, so the promo wins inside its own rectangle).
+    const items = [this.button('start', 0, 0, w, h)];
+    this.promoSeen = promoRevision();
+    const promo = currentPromo();
+    if (promo) {
+      if (promo.key) milestone(`promo_seen_${promo.key}`);
+      const y = h - PROMO_H - 16;
+      items.push(this.button('promo', PROMO_MARGIN, y, w - PROMO_MARGIN * 2, PROMO_H));
+    }
+    this.menu.setItems(items, 'start');
   }
 
-  protected activate(_it: MenuItem): void {
+  protected override tick(): void {
+    // The promo can arrive (or change) after the title is up.
+    if (promoRevision() !== this.promoSeen) this.relayout();
+  }
+
+  protected activate(it: MenuItem): void {
     if (this.leaving) return;
+    if (it.id === 'promo') {
+      const promo = currentPromo();
+      if (!promo) return;
+      sfx('ui_confirm');
+      if (promo.key) milestone(`promo_tap_${promo.key}`);
+      openExternal(promo.url);
+      return;
+    }
     this.leaving = true;
     sfx('ui_confirm');
     this.later(() => flow.hangar());
@@ -65,6 +100,25 @@ export class TitleScene extends MenuScene {
     if (this.keyboard)
       r.text('or press Enter', cw / 2, this.promptY + 14, { align: 'center', color: '#a0a8c0' });
     r.text(`v${GAME_VERSION}`, 4, r.height - 9, { font: 'small', color: '#606878' });
+    this.drawPromo(r);
+  }
+
+  private drawPromo(r: Renderer): void {
+    const promo = currentPromo();
+    const it = this.menu.items.find((i) => i.id === 'promo');
+    if (!promo || !it) return;
+    const o = { focused: this.focused('promo'), pressed: this.pressed('promo'), t: this.t };
+    // A message too long for the UI font drops to the small one rather than spilling.
+    if (measure(promo.text) <= it.w - 28) {
+      drawButton(r, it, promo.text, o);
+    } else {
+      drawButton(r, it, '', { ...o, focused: false });
+      r.text(promo.text, it.x + it.w / 2, it.y + (o.pressed ? 1 : 0) + 8, {
+        align: 'center',
+        font: 'small',
+        color: o.focused ? '#f8d850' : '#f8f8f8',
+      });
+    }
   }
 
   /** A white band sweeps across the lettering every few seconds. */

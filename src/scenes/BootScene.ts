@@ -4,18 +4,21 @@ import {
   enforceOwnership,
   flushTelemetry,
   getSave,
+  httpPromoFetcher,
   httpSender,
   initEntitlements,
+  initPromo,
   initRunLog,
   initSave,
   initTelemetry,
   onEntitlementsChange,
   refreshEntitlements,
   setOwnedPacks,
+  setPromo,
   setSave,
 } from '../meta';
 import { DevStore, MemoryStorage, platform, runtimeOs } from '../platform';
-import { debugSave, GAME_VERSION } from '../ui';
+import { debugSave, GAME_VERSION, PRIVACY_URL } from '../ui';
 import { flow } from './flow';
 
 function syncOwnership(): void {
@@ -31,6 +34,13 @@ function telemetrySender(): ReturnType<typeof httpSender> | null {
   if (typeof navigator !== 'undefined' && navigator.webdriver) return null;
   const key = (import.meta.env.VITE_TELEMETRY_KEY as string | undefined) ?? null;
   return httpSender(url, key, { platform: runtimeOs(), version: GAME_VERSION });
+}
+
+/** The promo file is read by real installs only, so dev, test and capture runs look the same every time. */
+function promoFetcher(): ReturnType<typeof httpPromoFetcher> | null {
+  if (import.meta.env.DEV || flags.save || flags.fakeStore) return null;
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return null;
+  return httpPromoFetcher();
 }
 
 /**
@@ -69,6 +79,10 @@ export class BootScene implements Scene {
     } catch (e) {
       console.warn('Telemetry unavailable', e);
     }
+    // Not awaited: the title screen shows the button whenever the answer arrives.
+    void initPromo(platform.storage, promoFetcher(), runtimeOs()).then(() => {
+      if (flags.promo) setPromo({ id: 'dev', key: 'dev', text: flags.promo, url: PRIVACY_URL });
+    });
     try {
       // After the save: losing a pack moves the launch selections off its content.
       onEntitlementsChange(syncOwnership);

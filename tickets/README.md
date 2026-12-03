@@ -85,6 +85,7 @@ Wave 10 T43 act II integration + bots + balance                              │
 | [T44](T44-gauntlet.md) | The Gauntlet: eight-boss endgame stage | T43 | done |
 | [T45](T45-store-expansion.md) | Store release split: base game + Act II expansion | T44 | done |
 | [T46](T46-milestone-counts.md) | Anonymous milestone counts for the free expansion | T45 | in progress (live, awaiting a device check) |
+| [T47](T47-title-promo.md) | Title-screen promo button, configured from the website | T45 | done (web); needs an app update to reach the stores |
 
 Wave 2 tickets can start as soon as their listed dependencies merge, without waiting for the whole of Wave 1.
 

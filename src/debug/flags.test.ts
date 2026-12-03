@@ -19,6 +19,7 @@ describe('parseFlags', () => {
       mute: true,
       lockPacks: true,
       fakeStore: false,
+      promo: null,
     });
     expect(Object.isFrozen(f)).toBe(true);
   });
@@ -36,6 +37,7 @@ describe('parseFlags', () => {
       mute: false,
       lockPacks: false,
       fakeStore: false,
+      promo: null,
     });
   });
 
@@ -47,6 +49,9 @@ describe('parseFlags', () => {
     expect(parseFlags('?dlc=0', false).lockPacks).toBe(false);
     expect(parseFlags('?dlc=store', true).fakeStore).toBe(true);
     expect(parseFlags('?dlc=store', false).fakeStore).toBe(false);
+    expect(parseFlags('?promo', true).promo).toBe('TRY OUR NEW GAME');
+    expect(parseFlags('?promo=HELLO', true).promo).toBe('HELLO');
+    expect(parseFlags('?promo', false).promo).toBeNull();
     // A web build made with VITE_WEB_DLC=locked ships without the packs.
     expect(parseFlags('', false, true).lockPacks).toBe(true);
   });

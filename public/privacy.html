@@ -49,17 +49,25 @@
     </p>
     <p>
       The game does count a few milestones so we know how many people reach them: opening the game
-      for the first time, finishing Act I, viewing an expansion, getting an expansion, and playing
-      it. When you reach one, the game sends a single message containing the name of the milestone,
-      whether you are on iOS, Android or the web, and the game's version number. The message carries
-      no user, device or advertising identifier, and each milestone is sent once. Our server adds
-      one to a daily total and keeps nothing else, so the totals cannot be traced back to a person
-      or a device. They are not shared with or sold to anyone.
+      for the first time, finishing Act I, viewing an expansion, getting an expansion, playing it,
+      and seeing or tapping a message on the title screen about another of our games. When you reach
+      one, the game sends a single message containing the name of the milestone, whether you are on
+      iOS, Android or the web, and the game's version number. The message carries no user, device or
+      advertising identifier, and each milestone is sent once. Our server adds one to a daily total
+      and keeps nothing else, so the totals cannot be traced back to a person or a device. They are
+      not shared with or sold to anyone.
     </p>
     <p>
       The totals are kept on Supabase, our hosting provider. As with any internet request, its
       servers see your IP address while handling the message; we do not store it with the counts or
       use it.
+    </p>
+
+    <p>
+      When it starts, the game also reads one small public file from our website (hosted on GitHub
+      Pages) to see whether there is a message to show on the title screen, such as news of another
+      of our games. Nothing about you or your device is sent with that request. As with any internet
+      request, GitHub's servers see your IP address while answering it; we do not receive it.
     </p>
 
     <h2>What is stored on your device</h2>

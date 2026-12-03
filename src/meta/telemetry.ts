@@ -1,5 +1,6 @@
 // Anonymous milestone counts: how many installs open the game, finish Act I, see an
-// expansion's store page, get it, and play it. Each milestone is reported once per
+// expansion's store page, get it, and play it, and how many see and tap a title-screen
+// promo. Each milestone is reported once per
 // install and carries no identifier, so the server can only add one to a daily total.
 import type { PackId } from '../content';
 import type { StorageAdapter } from '../platform/platform';
@@ -11,7 +12,10 @@ export type Milestone =
   | 'act1_clear'
   | `offer_seen_${PackId}`
   | `pack_get_${PackId}`
-  | `pack_play_${PackId}`;
+  | `pack_play_${PackId}`
+  /** By promo key (`promoKey`): each install counts once per promo. */
+  | `promo_seen_${string}`
+  | `promo_tap_${string}`;
 
 /** Resolves true once the server has counted the milestone. */
 export type MilestoneSender = (m: Milestone) => Promise<boolean>;

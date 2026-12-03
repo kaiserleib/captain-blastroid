@@ -215,6 +215,45 @@ Publisher: 302 Comedy LLC (Apple team `V9498DP3CU`). Bundle id / application id:
 
 **When a paid pack arrives:** create a non-consumable with its `productId` on both stores, sign the Paid Apps agreement, and test buy / cancel / restore / refund with sandbox accounts. The paid path is covered by `src/meta/entitlements.paid.test.ts`.
 
+## Title-screen promo (T47)
+
+The title screen can show one button with a message and a link, for pointing players at another game. Its content is `public/promo.json`, served at `https://kaiserleib.github.io/captain-blastroid/promo.json`. **Editing that file and pushing to `main` changes the button in the installed apps and on the web, with no store review.** GitHub Pages caches for about ten minutes, and a player sees the change the next time they open the game online.
+
+```json
+{
+  "v": 1,
+  "promo": {
+    "id": "plasmabricks-launch",
+    "text": "TRY PLASMABRICKS - FREE",
+    "until": "2027-03-01",
+    "url": {
+      "ios": "https://apps.apple.com/app/id0000000000",
+      "android": "https://play.google.com/store/apps/details?id=com.comedy302.plasmabricks",
+      "web": "https://kaiserleib.github.io/plasmabricks/"
+    }
+  }
+}
+```
+
+- `"promo": null` shows no button. That is what ships.
+- `text` is one line: printable ASCII, at most 34 characters. Up to about 30 fit in the UI font; longer ones drop to the small font.
+- `url` is one link per platform, or a single string for all three. A platform with no link shows no button there.
+- `until` is optional. After that date the button disappears, also for players who are offline with an old copy.
+- Links can go anywhere, as long as they are `https`. Whoever can push to `main` decides where players are sent.
+- `id` names the campaign in the counts. Give each promo a new one: lowercase letters and digits, 16 at most (anything else is stripped, so `plasmabricks-launch` counts as `plasmabrickslaun`). With no `id` the promo isn't counted.
+
+**Counts:** each install reports `promo_seen_<id>` the first time the button is shown and `promo_tap_<id>` the first time it is tapped, through the milestone counter below, so taps ÷ seen is the share of players who followed it. Like the other milestones they are once per install and carry no identifier. Read them with:
+
+```sql
+select event, platform, sum(n) from blastroid_events where event like 'promo_%' group by 1, 2 order by 1, 2;
+```
+
+The game remembers the last answer on the device, so the button also shows offline, and a failed request changes nothing. The request sends nothing about the player; `public/privacy.html` says so.
+
+Dev servers, `?save=` sessions and automated browsers never read the file, so tests, screenshots and ad captures are unaffected. `?promo` (or `?promo=SOME TEXT`) shows a sample button in dev.
+
+The button reaches players only in builds that contain T47: the web at once, the store apps from the first update after 1.0.0.
+
 ## Known issues / follow-ups
 - Android builds here (`assembleDebug`) but has not been run on an emulator or device; see the checklist above.
 - **iOS PWA:**

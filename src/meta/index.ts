@@ -6,3 +6,4 @@ export * from './progression';
 export * from './transfer';
 export * from './runLog';
 export * from './telemetry';
+export * from './promo';
