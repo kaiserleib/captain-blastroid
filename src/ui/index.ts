@@ -16,7 +16,7 @@ export { bindWasdNav, wasdNav } from './keys';
 export { applyAudioSettings } from './audioSettings';
 
 /** Shown on the title screen. */
-export const GAME_VERSION = '1.0.0';
+export const GAME_VERSION = '1.0.1';
 /** Linked from Settings; both stores require the policy to be reachable inside the app. */
 export const PRIVACY_URL = 'https://kaiserleib.github.io/captain-blastroid/privacy.html';
 export {

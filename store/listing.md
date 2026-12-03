@@ -1,4 +1,4 @@
-# Store listing: Captain Blastroid 1.0.0
+# Store listing: Captain Blastroid 1.0.1
 
 Copy for App Store Connect and the Play Console. Limits are in brackets.
 
@@ -50,10 +50,15 @@ NO NONSENSE
 - Hand-made 16-bit style pixel art and a chiptune soundtrack.
 - Export a save code to move your progress to another device.
 
+## What's new (1.0.1)
+The title screen can now tell you when we have another game out. Nothing else has changed.
+
 ## What's new (1.0.0)
 First release.
 
 ## Review notes (App Store)
+New in 1.0.1: the title screen can show one button with a short message and a link to another of our games (its store page or website). The message and link are read from a public file on our website, https://kaiserleib.github.io/captain-blastroid/promo.json, so we can change them between releases. The file currently says to show nothing, so the button does not appear in this build unless we publish a message. It opens the link in the system browser or the App Store and does not change how the game plays. No personal data is sent; the privacy policy describes the request.
+
 Screen recording: attached to our reply in App Review (captain-blastroid-app-review.mp4). It was captured in the iOS Simulator (iPhone 17, iOS 27.1) because we do not have an iPhone to record on; the build has been run on physical devices by our TestFlight testers. It shows launch, the title screen, the hangar, a run in sector 1, claiming the free Act II expansion, and the settings screen.
 
 Purpose and audience: Captain Blastroid is a single-player arcade shoot-'em-up for phones and tablets, for players who enjoy classic vertical shooters. It is entertainment only. The player flies through sectors, collects salvage, buys upgrades, and unlocks ships and pilots.
