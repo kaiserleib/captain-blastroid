@@ -262,3 +262,15 @@ The button reaches players only in builds that contain T47: the web at once, the
 - **Android Back on the title screen does nothing** (Esc has no title action). Consider `App.exitApp()` when Back is pressed on Title.
 - **`@types/node`** used by `tools/pwa/*.ts` and `vite.config.ts` is currently a transitive dev dependency (via `@capacitor/cli`). Add it explicitly if that ever changes.
 - **The native `public/` folders** (`ios/App/App/public`, `android/app/src/main/assets/public`) are gitignored build output. Always `npx cap sync` after `npm run build`.
+
+## Ad attribution (Android only)
+
+The Android app carries Meta's SDK (`com.facebook.android:facebook-core`, in `android/app/build.gradle`) so Instagram and Facebook ads can see installs. The game logs no events of its own: the SDK reports installs, app opens and session time automatically, with the advertising ID. For Captain Blastroid, an install from Play is a free install; the milestone counts below are separate and unchanged. iOS and the web build have no SDK, so their privacy answers are unchanged. The privacy policy (`public/privacy.html`) and the Play answers (`store/listing.md`) describe it.
+
+Google App campaigns need no code: link Play Console to the Google Ads account and Play installs are counted.
+
+**Before a release build**
+1. In Meta for Developers, create an app (type Business) for the game, add the Android platform with package name `com.comedy302.captainblastroid` and class name `com.comedy302.captainblastroid.MainActivity`, and link it to the ad account in Business Settings.
+2. Put the App ID (Settings → Basic) and Client Token (Settings → Advanced) in `android/app/src/main/res/values/strings.xml`. Both are public values that ship inside the app. A release build stops with an error while they are placeholders.
+3. Bump `versionCode`, build with `tools/release/android.sh`, and check in Meta's Events Manager that a test install shows up.
+4. Publish the updated privacy policy (merge to `main`, which deploys Pages) and update Play Data safety, the Advertising ID declaration and the description in the same release.

@@ -9,7 +9,7 @@ Copy for App Store Connect and the Play Console. Limits are in brackets.
 | Price | Free. No in-app purchases in 1.0.0 (the Act II expansion is free and claimed inside the app). |
 | Category | Games → Action (the App Store has no Arcade subcategory; on Play: Arcade) |
 | Privacy policy URL | `https://kaiserleib.github.io/captain-blastroid/privacy.html` |
-| Data collected | Anonymous milestone counts only (T46). App Privacy: Usage Data → Product Interaction, used for Analytics, not linked to the user, not used for tracking. Play Data safety: App activity → App interactions, collected, not shared, purpose Analytics, encrypted in transit; no deletion mechanism applies because nothing is tied to a user. |
+| Data collected | Anonymous milestone counts only (T46). App Privacy: Usage Data → Product Interaction, used for Analytics, not linked to the user, not used for tracking. Android adds Meta's SDK for ad install attribution: see "Play Data safety" below. |
 | Ads | No |
 | Devices | iPhone (runs on iPad in compatibility mode); Android phones, portrait |
 
@@ -44,7 +44,7 @@ ACT II, FREE
 Clear the Armada and claim the Act II expansion at no cost: five more sectors with solar flares, cave tunnels, portals and time bubbles, five more ships and pilots, three new weapons, and the Gauntlet, an endgame run through eight bosses back to back.
 
 NO NONSENSE
-- No ads. No accounts. No tracking.
+- No ads. No accounts.
 - Plays offline.
 - Portrait, one thumb, with haptics.
 - Hand-made 16-bit style pixel art and a chiptune soundtrack.
@@ -65,7 +65,7 @@ Purpose and audience: Captain Blastroid is a single-player arcade shoot-'em-up f
 
 Access: No account, login or setup. Launch the app and tap to start; sectors 1-5 open one at a time. The Act II expansion is free and unlocks inside the app with no purchase: Hangar → SECTOR → swipe to ACT II → tap a card → GET FREE. Its sectors then open one at a time as the one before is cleared. The app currently sells nothing.
 
-External services: one. The app sends anonymous milestone counts (for example "first open") to a database we host on Supabase. No identifiers, accounts or personal data are sent. There are no ads, no third-party analytics SDKs, no authentication, no payment processing and no AI services.
+External services: one. The app sends anonymous milestone counts (for example "first open") to a database we host on Supabase. No identifiers, accounts or personal data are sent. The iOS app has no ads, no third-party analytics SDKs, no authentication, no payment processing and no AI services.
 
 Regions: the app works the same in every region.
 
@@ -79,3 +79,20 @@ Cartoon or fantasy violence: infrequent/mild (spaceships shooting spaceships; no
 
 ## Play feature graphic (1024×500)
 Not made. Play requires one before the listing can be published.
+
+## Play Data safety and app content (Android only, from version with ad attribution)
+
+The Android app includes Meta's SDK (facebook-core) for install attribution; the iOS app and the web build do not, so the App Store privacy answers do not change. Play Console answers:
+
+**Data safety**
+- Does the app collect or share any of the required user data types? **Yes.**
+- Is all user data encrypted in transit? **Yes.**
+- Way for users to request deletion: **No** (no accounts; the game itself keeps nothing about a person).
+- **Device or other IDs**: collected **and shared** (with Meta). Not processed ephemerally. Collection is required. Purposes: **Analytics**, **Advertising or marketing**.
+- **App activity → App interactions**: collected **and shared** (Meta's automatic install, app open and session events; plus our own anonymous milestone counts, collected and not shared). Collection is required. Purposes: **Analytics**, **Advertising or marketing**.
+- Approximate location: Meta sees the IP address and may derive a rough location from it. Meta's own guidance does not map this to a Play data type; leave it unticked unless Meta's current guidance says otherwise.
+
+**App content**
+- Advertising ID: **Yes**, the app uses it. Purposes: **Analytics**, **Advertising or marketing**.
+- Ads: still **No**. The SDK shows no ads.
+- Target audience: must stay **13 and over**. An audience that includes children brings the Families policy, which does not allow sending the advertising ID from children's devices.
