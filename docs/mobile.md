@@ -263,14 +263,16 @@ The button reaches players only in builds that contain T47: the web at once, the
 - **`@types/node`** used by `tools/pwa/*.ts` and `vite.config.ts` is currently a transitive dev dependency (via `@capacitor/cli`). Add it explicitly if that ever changes.
 - **The native `public/` folders** (`ios/App/App/public`, `android/app/src/main/assets/public`) are gitignored build output. Always `npx cap sync` after `npm run build`.
 
-## Ad attribution (Android only)
+## Ad attribution
 
-The Android app carries Meta's SDK (`com.facebook.android:facebook-core`, in `android/app/build.gradle`) so Instagram and Facebook ads can see installs. The game logs no events of its own: the SDK reports installs, app opens and session time automatically, with the advertising ID. For Captain Blastroid, an install from Play is a free install; the milestone counts below are separate and unchanged. iOS and the web build have no SDK, so their privacy answers are unchanged. The privacy policy (`public/privacy.html`) and the Play answers (`store/listing.md`) describe it.
+Both native apps carry Meta's SDK so Instagram and Facebook ads can see installs: `com.facebook.android:facebook-core` in `android/app/build.gradle`, and the `facebook-ios-sdk` Swift package (product FacebookCore) added to the App target in `ios/App/App.xcodeproj` (not to `CapApp-SPM`, which Capacitor regenerates). The game logs no events of its own: the SDK reports installs, app opens and session time automatically. The web build has no SDK. The privacy policy (`public/privacy.html`) and the store privacy answers (`store/listing.md`, "Privacy answers") describe it.
+
+**What App Tracking Transparency changes on iOS.** `SceneDelegate.sceneDidBecomeActive` asks once with Apple's tracking prompt (text in `NSUserTrackingUsageDescription`, `ios/App/App/Info.plist`), and the SDK reads the answer itself. If the player allows tracking, Meta gets the advertising identifier and can match the install to the ad person by person, as on Android. If not (most players), there is no identifier and iOS blocks the SDK's tracking domains; Meta then counts iOS installs only through Apple's SKAdNetwork (the two Meta ids in `SKAdNetworkItems`) and its own aggregated measurement, which arrive as delayed, anonymous totals with less detail. Expect iOS ad results to be reported later and more coarsely than Android's.
 
 Google App campaigns need no code: link Play Console to the Google Ads account and Play installs are counted.
 
 **Before a release build**
-1. In Meta for Developers, create an app (type Business) for the game, add the Android platform with package name `com.comedy302.captainblastroid` and class name `com.comedy302.captainblastroid.MainActivity`, and link it to the ad account in Business Settings.
-2. Put the App ID (Settings → Basic) and Client Token (Settings → Advanced) in `android/app/src/main/res/values/strings.xml`. Both are public values that ship inside the app. A release build stops with an error while they are placeholders.
-3. Bump `versionCode`, build with `tools/release/android.sh`, and check in Meta's Events Manager that a test install shows up.
-4. Publish the updated privacy policy (merge to `main`, which deploys Pages) and update Play Data safety, the Advertising ID declaration and the description in the same release.
+1. In Meta for Developers, create an app (type Business) for the game and link it to the ad account in Business Settings. Add the Android platform with package name `com.comedy302.captainblastroid` and class name `com.comedy302.captainblastroid.MainActivity`, and the iOS platform with bundle id `com.comedy302.captainblastroid`.
+2. Put the App ID (Settings → Basic) and Client Token (Settings → Advanced) in `android/app/src/main/res/values/strings.xml` and in `FacebookAppID` and `FacebookClientToken` in `ios/App/App/Info.plist`. Both are public values that ship inside the app. `tools/release/android.sh` and `tools/release/ios.sh` stop with an error while they are placeholders.
+3. Bump `versionCode` and `CURRENT_PROJECT_VERSION`, build with the release scripts (Xcode fetches the Meta package on the first build), and check in Meta's Events Manager that a test install shows up on each platform.
+4. Publish the updated privacy policy (merge to `main`, which deploys Pages), and in the same release update the App Store App Privacy answers, Play Data safety, the Advertising ID declaration and the review notes, as drafted in `store/listing.md`.
